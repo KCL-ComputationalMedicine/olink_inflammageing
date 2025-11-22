@@ -1,0 +1,27 @@
+#!/bin/sh
+#SBATCH --job-name=RF.met
+#SBATCH -o RF.met.v3.%x.%j.stdout
+#SBATCH -e RF.met.v3.%x.%j.stderr
+#SBATCH --mem=8G
+#SBATCH --time=0-8:00
+#SBATCH --array 1-1
+
+#-----------
+#   RUN
+#-----------
+# Clear the environment from any previously loaded modules
+module purge > /dev/null 2>&1
+
+# Load R
+module load r/4.3.0-gcc-13.2.0-withx-rmath-standalone-python3+-chk-version
+
+protein=$1
+model=$2
+R --slave --vanilla --file=RF.QBB.R --args "$protein" RF_output "$model"
+
+
+# submit with
+#cat olink.test.list | while read -r protein; do
+#sbatch -p cpu RF_QBB.sub "$protein" null
+#sbatch -p cpu RF_QBB.sub "$protein" metabolites_overlap
+#done

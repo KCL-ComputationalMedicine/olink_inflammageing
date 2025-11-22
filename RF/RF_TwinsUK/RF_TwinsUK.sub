@@ -1,0 +1,32 @@
+#!/bin/sh
+#SBATCH --job-name=RF.met
+#SBATCH -o RF.met.v3.%x.%j.stdout
+#SBATCH -e RF.met.v3.%x.%j.stderr
+#SBATCH --mem=32G
+#SBATCH --time=0-48:00
+#SBATCH --array 1-1
+
+#-----------
+#   RUN
+#-----------
+# Clear the environment from any previously loaded modules
+module purge > /dev/null 2>&1
+
+# Load R
+module load r/4.3.0-gcc-13.2.0-withx-rmath-standalone-python-3.11.6
+
+mkdir -p RF_output
+
+protein=$1
+model=$2
+R --slave --vanilla --file=RF_TwinsUK.R --args "$protein" RF_output $model
+
+
+# submit with
+#cat olink.test.list | while read -r protein; do
+#sbatch -p cpu RF_TwinsUK.sub "$protein" full 
+#sbatch -p cpu RF_TwinsUK.sub "$protein" genetics
+#sbatch -p cpu RF_TwinsUK.sub "$protein" null
+#sbatch -p cpu RF_TwinsUK.sub "$protein" metabolites_overlap
+#sbatch -p cpu RF_TwinsUK.sub "$protein" metabolites
+#done 
